@@ -44,7 +44,8 @@
           ]
         }
       ],
-      "artifactName": "BuildCheck-Setup-${version}.${ext}"
+      "artifactName": "BuildCheck-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,

@@ -64,7 +64,15 @@ $env:FRONTEND_DIST = "D:\somewhere\dist"; npm run dist
 ```
 
 The installer is not code-signed, so Windows SmartScreen shows a warning on first launch.
-To sign it, set the standard electron-builder variables `CSC_LINK` and `CSC_KEY_PASSWORD`.
+To sign it, set the standard electron-builder variables `CSC_LINK` and `CSC_KEY_PASSWORD`
+and remove `"signAndEditExecutable": false` from the `build.win` section of `package.json`.
+
+That option is set on purpose: with it electron-builder does not download its `winCodeSign`
+tool bundle, whose archive contains symbolic links and cannot be unpacked on Windows by a
+user without the "create symbolic links" privilege (the build fails with
+`Cannot create symbolic link`). The price is that the executable keeps the default Electron
+icon and version resource. With Windows Developer Mode on (or an elevated shell) the option
+can be removed and an icon added as `build/icon.ico`.
 
 ### Building on Linux/macOS
 
