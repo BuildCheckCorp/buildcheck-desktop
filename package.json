@@ -1,0 +1,9 @@
+{
+  "name": "buildcheck-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BuildCheck desktop client for Windows (Electron shell around the web frontend)",
+  "author": "BuildCheck",
+  "main": "dist/main.js",
+  "scripts": {}
+}
