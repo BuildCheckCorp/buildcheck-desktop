@@ -55,6 +55,25 @@ export function isLocalHost(hostname: string): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "::1";
 }
 
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Is enough of the window on one of the displays for the user to grab it?
+ * (At least 100 x 50 px of it, including the title bar row, must be inside a work area.)
+ */
+export function isPositionVisible(window: Rect, workAreas: Rect[]): boolean {
+  return workAreas.some((area) => {
+    const overlapX = Math.min(window.x + window.width, area.x + area.width) - Math.max(window.x, area.x);
+    const titleBarInside = window.y >= area.y - 10 && window.y <= area.y + area.height - 50;
+    return overlapX >= 100 && titleBarInside;
+  });
+}
+
 function sanitizeBounds(value: unknown, fallback: WindowBounds): WindowBounds {
   if (!value || typeof value !== "object") {
     return fallback;

@@ -6,7 +6,7 @@
  * same code and routes (including /b/{token}) work as on the web. All data
  * comes from the same REST API; its address is configurable by the user.
  */
-import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from "electron";
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent, Menu, net, protocol, screen, shell } from "electron";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,6 +15,7 @@ import { resolveRendererFile } from "./renderer-path";
 import {
   DEFAULT_API_URL,
   isLocalHost,
+  isPositionVisible,
   loadSettings,
   MIN_HEIGHT,
   MIN_WIDTH,
@@ -120,11 +121,20 @@ function persistWindowBounds(): void {
 
 function createMainWindow(): void {
   const bounds = settings.window;
+  // A position saved on a monitor that is no longer connected would open the
+  // window off-screen; in that case let the system place it.
+  const visible =
+    bounds.x !== undefined &&
+    bounds.y !== undefined &&
+    isPositionVisible(
+      { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+      screen.getAllDisplays().map((d) => d.workArea),
+    );
   mainWindow = new BrowserWindow({
     width: bounds.width,
     height: bounds.height,
-    x: bounds.x,
-    y: bounds.y,
+    x: visible ? bounds.x : undefined,
+    y: visible ? bounds.y : undefined,
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     title: "BuildCheck",
@@ -216,9 +226,20 @@ function registerIpc(): void {
   });
   ipcMain.on("settings:open", openSettingsWindow);
   ipcMain.on("settings:close", () => settingsWindow?.close());
+  // Defence in depth: the settings API is exposed by the preload only on the
+  // settings page, and the main process double-checks who is calling.
+  const fromSettingsPage = (event: IpcMainInvokeEvent): boolean =>
+    event.senderFrame?.url === `${ORIGIN}${SETTINGS_PATH}`;
+  const denied = { ok: false, message: "Действие недоступно из этого окна" };
+
   ipcMain.handle("settings:get", () => ({ apiBaseUrl: settings.apiBaseUrl }));
-  ipcMain.handle("settings:test", (_event, url: string) => testConnection(String(url ?? "")));
-  ipcMain.handle("settings:save", (_event, url: string) => {
+  ipcMain.handle("settings:test", (event, url: string) =>
+    fromSettingsPage(event) ? testConnection(String(url ?? "")) : denied,
+  );
+  ipcMain.handle("settings:save", (event, url: string) => {
+    if (!fromSettingsPage(event)) {
+      return denied;
+    }
     try {
       settings.apiBaseUrl = normalizeApiUrl(String(url ?? ""));
     } catch (error) {

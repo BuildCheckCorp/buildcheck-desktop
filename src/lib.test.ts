@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { resolveRendererFile } from "./renderer-path";
-import { isLocalHost, loadSettings, MIN_WIDTH, normalizeApiUrl, saveSettings } from "./settings";
+import { isLocalHost, isPositionVisible, loadSettings, MIN_WIDTH, normalizeApiUrl, saveSettings } from "./settings";
 
 function makeRenderer(): string {
   const root = mkdtempSync(join(tmpdir(), "buildcheck-renderer-"));
@@ -53,6 +53,19 @@ test("settings: API address is validated and reduced to the origin", () => {
 test("settings: local host detection", () => {
   assert.ok(isLocalHost("localhost") && isLocalHost("127.0.0.1") && isLocalHost("[::1]"));
   assert.ok(!isLocalHost("localhost.evil.ru") && !isLocalHost("192.168.1.10"));
+});
+
+test("window position saved on a disconnected monitor is not reused", () => {
+  const primary = { x: 0, y: 0, width: 1920, height: 1040 };
+  const second = { x: 1920, y: 0, width: 1920, height: 1040 };
+  const win = { x: 2200, y: 100, width: 1360, height: 860 };
+  assert.ok(isPositionVisible(win, [primary, second]));
+  assert.ok(!isPositionVisible(win, [primary]), "second monitor unplugged");
+  assert.ok(isPositionVisible({ x: 100, y: 50, width: 1360, height: 860 }, [primary]));
+  assert.ok(isPositionVisible({ x: -1200, y: 50, width: 1360, height: 860 }, [primary]), "160 px still visible");
+  assert.ok(!isPositionVisible({ x: -1300, y: 50, width: 1360, height: 860 }, [primary]), "only 60 px visible");
+  assert.ok(!isPositionVisible({ x: 100, y: 1030, width: 1360, height: 860 }, [primary]), "title bar below the screen");
+  assert.ok(!isPositionVisible(win, []));
 });
 
 test("settings: save, load and recover from damage", () => {
