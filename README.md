@@ -70,9 +70,17 @@ and remove `"signAndEditExecutable": false` from the `build.win` section of `pac
 That option is set on purpose: with it electron-builder does not download its `winCodeSign`
 tool bundle, whose archive contains symbolic links and cannot be unpacked on Windows by a
 user without the "create symbolic links" privilege (the build fails with
-`Cannot create symbolic link`). The price is that the executable keeps the default Electron
-icon and version resource. With Windows Developer Mode on (or an elevated shell) the option
-can be removed and an icon added as `build/icon.ico`.
+`Cannot create symbolic link`). The icon and the version resource of `BuildCheck.exe`
+(product name, description, version) are written instead by the `afterPack` hook
+`scripts/after-pack.cjs` with the pure-JavaScript library `resedit` — no external tools and
+no special privileges. The installer gets the same icon from NSIS.
+
+### Icon
+
+`build/icon.svg` is the source (the logo of the web header on the brand blue). `build/icon.ico`
+(16–256 px) and `build/icon.png` (512 px, window icon when running unpackaged) are generated
+from it and committed. After changing the SVG, regenerate them with any SVG rasteriser, for
+example `sharp` + `png-to-ico` in a throwaway Node container.
 
 ### Building on Linux/macOS
 

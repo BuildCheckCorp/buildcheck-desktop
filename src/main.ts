@@ -34,6 +34,11 @@ const settingsFile = (): string => join(app.getPath("userData"), "settings.json"
 const defaultApiUrl = (): string => process.env.BUILDCHECK_DEFAULT_API_URL || DEFAULT_API_URL;
 const rendererRoot = (): string => join(app.getAppPath(), "renderer");
 const preloadPath = (): string => join(__dirname, "preload.js");
+/** Window/taskbar icon; also used when running unpackaged (`npm start`), where the exe is electron.exe. */
+const windowIcon = (): string | undefined => {
+  const file = join(app.getAppPath(), "build", "icon.png");
+  return existsSync(file) ? file : undefined;
+};
 
 let settings: Settings;
 let mainWindow: BrowserWindow | null = null;
@@ -138,6 +143,7 @@ function createMainWindow(): void {
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     title: "BuildCheck",
+    icon: windowIcon(),
     show: false,
     backgroundColor: "#f4f5f7",
     webPreferences: {
@@ -186,6 +192,7 @@ function openSettingsWindow(): void {
     parent: mainWindow ?? undefined,
     modal: Boolean(mainWindow),
     title: "Настройки подключения",
+    icon: windowIcon(),
     show: false,
     autoHideMenuBar: true,
     webPreferences: { preload: preloadPath(), contextIsolation: true, nodeIntegration: false, sandbox: false },

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- BuildCheck application icon: the logo of the web header (crosshair + ring) on the brand blue. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1746d1"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M128 40v52M128 164v52M40 128h52M164 128h52" stroke="#ffffff" stroke-width="22"/>
+    <circle cx="128" cy="128" r="38" stroke="#9fb9ff" stroke-width="26"/>
+  </g>
+</svg>
